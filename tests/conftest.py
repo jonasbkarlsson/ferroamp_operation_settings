@@ -14,13 +14,59 @@
 #
 # See here for more info: https://docs.pytest.org/en/latest/fixture.html (note that
 # pytest includes fixtures OOB which you can use as defined on this page)
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 import pytest
 
 # pylint: disable=line-too-long
 
 # pylint: disable=invalid-name
 pytest_plugins = "pytest_homeassistant_custom_component"
+
+MOCK_API_RESPONSE = {
+    "_id": 1234,
+    "emsConfig": {
+        "data": {
+            "battery": {
+                "powerRef": {"discharge": 0, "charge": 750},
+                "socRef": {"high": 100, "low": 15},
+            },
+            "pv": {"mode": 1},
+            "grid": {
+                "limitExport": False,
+                "thresholds": {"high": 2000, "low": 1500},
+                "limitImport": False,
+                "ace": {"threshold": 9, "mode": 1},
+            },
+            "mode": 1,
+        },
+    },
+}
+
+
+# @pytest.fixture(autouse=True)
+# def use_threaded_dns_resolver():
+#     """Avoid pycares' process-global shutdown thread during tests."""
+#     with patch("homeassistant.helpers.aiohttp_client.AsyncResolver", ThreadedResolver):
+#         yield
+
+@pytest.fixture(scope="session", autouse=True)
+def prevent_pycares_background_thread():
+    """Stop pycares' _run_safe_shutdown_loop daemon thread from spawning.
+
+    Since HA 2024.5, the shared aiohttp session resolves DNS via
+    aiodns/pycares, which starts this long-lived thread mid-test and
+    trips pytest-homeassistant-custom-component's verify_cleanup
+    "no threads left behind" check. Blocking it at the pycares level
+    works regardless of which resolver HA itself uses.
+    """
+    try:
+        patcher = patch("pycares.Channel", MagicMock)
+        patcher.start()
+        yield
+        patcher.stop()
+    except (ImportError, ModuleNotFoundError):
+        # Older HA / test envs without aiodns: nothing to do.
+        yield
 
 
 # This fixture enables loading custom integrations in all tests.
@@ -42,7 +88,6 @@ def skip_notifications_fixture():
         "homeassistant.components.persistent_notification.async_dismiss"
     ):
         yield
-
 
 # This fixture, when used, will result in calls to validate_input_sensors to return None. To have
 # the call return a value, we would add the `return_value=<VALUE_TO_RETURN>` parameter to the
@@ -70,29 +115,9 @@ def skip_service_calls_fixture():
 def mock_api_wrapper_get_json_fixture():
     """Mock api_wrapper_get_json()."""
 
-    response = {
-        "_id": 1234,
-        "emsConfig": {
-            "data": {
-                "battery": {
-                    "powerRef": {"discharge": 0, "charge": 750},
-                    "socRef": {"high": 100, "low": 15},
-                },
-                "pv": {"mode": 1},
-                "grid": {
-                    "limitExport": False,
-                    "thresholds": {"high": 2000, "low": 1500},
-                    "limitImport": False,
-                    "ace": {"threshold": 9, "mode": 1},
-                },
-                "mode": 1,
-            },
-        },
-    }
-
     with patch(
         "custom_components.ferroamp_operation_settings.helpers.api.ApiClientBase.api_wrapper_get_json",
-        return_value=response,
+        return_value=MOCK_API_RESPONSE,
     ):
         yield
 
