@@ -16,11 +16,19 @@
 # pytest includes fixtures OOB which you can use as defined on this page)
 from unittest.mock import patch
 import pytest
+from aiohttp.resolver import ThreadedResolver
 
 # pylint: disable=line-too-long
 
 # pylint: disable=invalid-name
 pytest_plugins = "pytest_homeassistant_custom_component"
+
+
+@pytest.fixture(autouse=True)
+def use_threaded_dns_resolver():
+    """Avoid pycares' process-global shutdown thread during tests."""
+    with patch("homeassistant.helpers.aiohttp_client.AsyncResolver", ThreadedResolver):
+        yield
 
 
 # This fixture enables loading custom integrations in all tests.
