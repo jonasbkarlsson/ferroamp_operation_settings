@@ -44,11 +44,11 @@ MOCK_API_RESPONSE = {
 }
 
 
-@pytest.fixture(autouse=True)
-def use_threaded_dns_resolver():
-    """Avoid pycares' process-global shutdown thread during tests."""
-    with patch("homeassistant.helpers.aiohttp_client.AsyncResolver", ThreadedResolver):
-        yield
+# @pytest.fixture(autouse=True)
+# def use_threaded_dns_resolver():
+#     """Avoid pycares' process-global shutdown thread during tests."""
+#     with patch("homeassistant.helpers.aiohttp_client.AsyncResolver", ThreadedResolver):
+#         yield
 
 
 # This fixture enables loading custom integrations in all tests.
