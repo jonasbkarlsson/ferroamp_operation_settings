@@ -14,8 +14,7 @@
 #
 # See here for more info: https://docs.pytest.org/en/latest/fixture.html (note that
 # pytest includes fixtures OOB which you can use as defined on this page)
-from unittest.mock import patch
-from aiohttp.resolver import ThreadedResolver
+from unittest.mock import MagicMock, patch
 import pytest
 
 # pylint: disable=line-too-long
@@ -49,6 +48,25 @@ MOCK_API_RESPONSE = {
 #     """Avoid pycares' process-global shutdown thread during tests."""
 #     with patch("homeassistant.helpers.aiohttp_client.AsyncResolver", ThreadedResolver):
 #         yield
+
+@pytest.fixture(scope="session", autouse=True)
+def prevent_pycares_background_thread():
+    """Stop pycares' _run_safe_shutdown_loop daemon thread from spawning.
+
+    Since HA 2024.5, the shared aiohttp session resolves DNS via
+    aiodns/pycares, which starts this long-lived thread mid-test and
+    trips pytest-homeassistant-custom-component's verify_cleanup
+    "no threads left behind" check. Blocking it at the pycares level
+    works regardless of which resolver HA itself uses.
+    """
+    try:
+        patcher = patch("pycares.Channel", MagicMock)
+        patcher.start()
+        yield
+        patcher.stop()
+    except (ImportError, ModuleNotFoundError):
+        # Older HA / test envs without aiodns: nothing to do.
+        yield
 
 
 # This fixture enables loading custom integrations in all tests.
