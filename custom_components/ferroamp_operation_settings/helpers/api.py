@@ -345,7 +345,10 @@ class FerroampApiClient(ApiClientBase):
         #
         ## Get the "code" for authorization
 
-        redirect_uri = f"{portal_baseurl}/app?session_state={session_state}&code={code}"
+        # Ferroamp's login (Keycloak) no longer accepts /app?session_state=...&code=...
+        # as redirect_uri (400 "Invalid parameter: redirect_uri", Dec 2026).
+        # Use the portal root, as the portal frontend itself does.
+        redirect_uri = f"{portal_baseurl}/"
         self.oauth2client.client_id = "portal-frontend-ng-production"
         uri = self.oauth2client.prepare_request_uri(
             openid_baseurl + "/auth",
@@ -535,11 +538,13 @@ class FerroampApiClient(ApiClientBase):
     async def async_get_data(self) -> dict:
         """Get data from the API."""
 
-        portal_baseurl = "https://portal.ferroamp.com"
+        # Since 2 Dec 2026 the EMS config service is only reachable on the API host;
+        # portal.ferroamp.com now answers /service/... with its web page (HTML).
+        api_baseurl = "https://api.eu.prod.ferroamp.com"
         self._access_token = await self.get_access_token()
         if self._access_token is not None:
             url = (
-                portal_baseurl
+                api_baseurl
                 + "/service/ems-config/v1/current/"
                 + str(self._system_id)
             )
@@ -556,11 +561,13 @@ class FerroampApiClient(ApiClientBase):
     async def async_set_data(self, body: dict) -> bool:
         """Set data to the API."""
 
-        portal_baseurl = "https://portal.ferroamp.com"
+        # Since 2 Dec 2026 the EMS config service is only reachable on the API host;
+        # portal.ferroamp.com now answers /service/... with its web page (HTML).
+        api_baseurl = "https://api.eu.prod.ferroamp.com"
         self._access_token = await self.get_access_token()
         if self._access_token is not None:
             url = (
-                portal_baseurl
+                api_baseurl
                 + "/service/ems-config/v1/commands/set/"
                 + str(self._system_id)
             )
