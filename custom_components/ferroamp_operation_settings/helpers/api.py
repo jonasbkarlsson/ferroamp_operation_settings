@@ -345,7 +345,10 @@ class FerroampApiClient(ApiClientBase):
         #
         ## Get the "code" for authorization
 
-        redirect_uri = f"{portal_baseurl}/app?session_state={session_state}&code={code}"
+        # Ferroamp's login (Keycloak) no longer accepts /app?session_state=...&code=...
+        # as redirect_uri (400 "Invalid parameter: redirect_uri", Dec 2026).
+        # Use the portal root, as the portal frontend itself does.
+        redirect_uri = f"{portal_baseurl}/"
         self.oauth2client.client_id = "portal-frontend-ng-production"
         uri = self.oauth2client.prepare_request_uri(
             openid_baseurl + "/auth",
