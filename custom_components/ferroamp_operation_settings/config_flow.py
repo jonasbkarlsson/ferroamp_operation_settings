@@ -1,4 +1,5 @@
 """Adds config flow for Ferroamp Operation Settings."""
+
 import logging
 import voluptuous as vol
 
@@ -37,7 +38,7 @@ class FerroampOperationSettingsConfigFlow(config_entries.ConfigFlow, domain=DOMA
         config_entry: config_entries.ConfigEntry,
     ) -> config_entries.OptionsFlow:
         """Create the options flow."""
-        return OptionsFlowHandler(config_entry)
+        return OptionsFlowHandler()
 
     async def async_step_user(self, user_input=None):
         _LOGGER.debug("FerroampOperationSettingsConfigFlow.async_step_user")
@@ -98,9 +99,11 @@ class FerroampOperationSettingsConfigFlow(config_entries.ConfigFlow, domain=DOMA
 class OptionsFlowHandler(config_entries.OptionsFlow):
     """Options flow handler"""
 
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
+    def __init__(self) -> None:
+        """Initialize options flow.
+
+        self.config_entry is provided by Home Assistant (2024.11 and newer).
+        """
         self._errors = {}
 
     async def async_step_init(self, user_input) -> FlowResult:

@@ -2,7 +2,6 @@
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers.device_registry import async_get as async_device_registry_get
 from homeassistant.helpers.device_registry import DeviceRegistry, DeviceEntry
 from homeassistant.helpers.entity_registry import async_get as async_entity_registry_get
@@ -11,11 +10,6 @@ from homeassistant.helpers.entity_registry import (
     async_entries_for_config_entry,
 )
 
-from custom_components.ferroamp_operation_settings import (
-    async_reload_entry,
-    async_setup_entry,
-    async_unload_entry,
-)
 from custom_components.ferroamp_operation_settings.coordinator import (
     FerroampOperationSettingsCoordinator,
 )
@@ -29,12 +23,11 @@ async def test_coordinator_device_name(hass):
     """Test entry setup with new integration name."""
     # Create a mock entry so we don't have to go through config flow
     config_entry = MockConfigEntry(domain=DOMAIN, data=MOCK_CONFIG_ALL, entry_id="test")
-    config_entry.mock_state(hass=hass, state=ConfigEntryState.LOADED)
     config_entry.add_to_hass(hass)
 
     # Set up the entry and assert that the values set during setup are where we expect
     # them to be.
-    assert await async_setup_entry(hass, config_entry)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     assert DOMAIN in hass.data and config_entry.entry_id in hass.data[DOMAIN]
     assert isinstance(
@@ -56,7 +49,7 @@ async def test_coordinator_device_name(hass):
     # assert config_entry.title == "New title"
 
     # # Reload the entry and assert that the data from above is still there
-    # assert await async_reload_entry(hass, config_entry) is None
+    # assert await hass.config_entries.async_reload(config_entry.entry_id)
     # await hass.async_block_till_done()
     # assert DOMAIN in hass.data and config_entry.entry_id in hass.data[DOMAIN]
     # assert isinstance(
@@ -66,6 +59,6 @@ async def test_coordinator_device_name(hass):
     # assert config_entry.title == "New title"
 
     # Unload the entry and verify that the data has been removed
-    assert await async_unload_entry(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
     assert config_entry.entry_id not in hass.data[DOMAIN]

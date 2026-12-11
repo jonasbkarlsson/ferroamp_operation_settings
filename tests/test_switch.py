@@ -1,16 +1,12 @@
 """Test ferroamp_operation_settings switch."""
+
 from unittest.mock import patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from homeassistant.const import STATE_OFF, STATE_ON
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, State
 
-from custom_components.ferroamp_operation_settings import (
-    async_setup_entry,
-    async_unload_entry,
-)
 from custom_components.ferroamp_operation_settings.const import DOMAIN, SWITCH
 from custom_components.ferroamp_operation_settings.coordinator import (
     FerroampOperationSettingsCoordinator,
@@ -38,12 +34,11 @@ async def test_switch(hass):
     config_entry = MockConfigEntry(
         domain=DOMAIN, data=MOCK_CONFIG_ALL, entry_id="test", title="none"
     )
-    config_entry.mock_state(hass=hass, state=ConfigEntryState.LOADED)
     config_entry.add_to_hass(hass)
 
     # Set up the entry and assert that the values set during setup are where we expect
     # them to be.
-    assert await async_setup_entry(hass, config_entry)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 
     assert DOMAIN in hass.data and config_entry.entry_id in hass.data[DOMAIN]
@@ -104,7 +99,7 @@ async def test_switch(hass):
     assert coordinator.switch_limit_export.is_on is True
 
     # Unload the entry and verify that the data has been removed
-    assert await async_unload_entry(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
     assert config_entry.entry_id not in hass.data[DOMAIN]
 
 
@@ -127,9 +122,8 @@ async def test_switch_off_restore(hass: HomeAssistant, mock_last_state_off):
     config_entry = MockConfigEntry(
         domain=DOMAIN, data=MOCK_CONFIG_ALL, entry_id="test", title="none"
     )
-    config_entry.mock_state(hass=hass, state=ConfigEntryState.LOADED)
     config_entry.add_to_hass(hass)
-    await async_setup_entry(hass, config_entry)
+    await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 
     switch_pv: FerroampOperationSettingsSwitchPV = hass.data["entity_components"][
@@ -143,7 +137,7 @@ async def test_switch_off_restore(hass: HomeAssistant, mock_last_state_off):
     assert switch_pv.is_on is False
 
     # Unload the entry and verify that the data has been removed
-    assert await async_unload_entry(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
     assert config_entry.entry_id not in hass.data[DOMAIN]
 
@@ -167,9 +161,8 @@ async def test_switch_on_restore(hass: HomeAssistant, mock_last_state_on):
     config_entry = MockConfigEntry(
         domain=DOMAIN, data=MOCK_CONFIG_ALL, entry_id="test", title="none"
     )
-    config_entry.mock_state(hass=hass, state=ConfigEntryState.LOADED)
     config_entry.add_to_hass(hass)
-    await async_setup_entry(hass, config_entry)
+    await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 
     switch_pv: FerroampOperationSettingsSwitchPV = hass.data["entity_components"][
@@ -183,6 +176,6 @@ async def test_switch_on_restore(hass: HomeAssistant, mock_last_state_on):
     assert switch_pv.is_on is True
 
     # Unload the entry and verify that the data has been removed
-    assert await async_unload_entry(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
     assert config_entry.entry_id not in hass.data[DOMAIN]

@@ -1,16 +1,12 @@
 """Test ferroamp_operation_settings number."""
+
 from unittest.mock import patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.components.number import NumberExtraStoredData
 
-from custom_components.ferroamp_operation_settings import (
-    async_setup_entry,
-    async_unload_entry,
-)
 from custom_components.ferroamp_operation_settings.const import (
     DOMAIN,
     NUMBER,
@@ -40,12 +36,11 @@ async def test_number(hass):
     config_entry = MockConfigEntry(
         domain=DOMAIN, data=MOCK_CONFIG_ALL, entry_id="test", title="none"
     )
-    config_entry.mock_state(hass=hass, state=ConfigEntryState.LOADED)
     config_entry.add_to_hass(hass)
 
     # Set up the entry and assert that the values set during setup are where we expect
     # them to be.
-    assert await async_setup_entry(hass, config_entry)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 
     assert DOMAIN in hass.data and config_entry.entry_id in hass.data[DOMAIN]
@@ -89,7 +84,7 @@ async def test_number(hass):
     assert coordinator.number_charge_threshold.value == 33
 
     # Unload the entry and verify that the data has been removed
-    assert await async_unload_entry(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
     assert config_entry.entry_id not in hass.data[DOMAIN]
 
 
@@ -120,9 +115,8 @@ async def test_number_restore(hass: HomeAssistant, mock_last_state_number):
     config_entry = MockConfigEntry(
         domain=DOMAIN, data=MOCK_CONFIG_ALL, entry_id="test", title="none"
     )
-    config_entry.mock_state(hass=hass, state=ConfigEntryState.LOADED)
     config_entry.add_to_hass(hass)
-    await async_setup_entry(hass, config_entry)
+    await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 
     number_ace_threshold: FerroampOperationSettingsNumberACEThreshold = hass.data[
@@ -136,6 +130,6 @@ async def test_number_restore(hass: HomeAssistant, mock_last_state_number):
     assert number_ace_threshold.native_value == 55
 
     # Unload the entry and verify that the data has been removed
-    assert await async_unload_entry(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
     assert config_entry.entry_id not in hass.data[DOMAIN]
