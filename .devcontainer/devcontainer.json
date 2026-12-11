@@ -26,6 +26,7 @@
 				"python.pythonPath": "/usr/local/bin/python",
 				"python.analysis.autoSearchPaths": false,
 				"editor.defaultFormatter": "ms-python.black-formatter",
+				"black-formatter.importStrategy": "fromEnvironment",
 				"editor.formatOnPaste": false,
 				"editor.formatOnSave": true,
 				"editor.formatOnType": true,
