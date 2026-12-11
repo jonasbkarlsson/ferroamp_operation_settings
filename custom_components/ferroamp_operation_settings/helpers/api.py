@@ -10,7 +10,6 @@ from typing import TypeVar
 from urllib.parse import urldefrag, urlencode, urlparse, parse_qs
 from uuid import uuid4
 import aiohttp
-import async_timeout
 from oauthlib.oauth2 import WebApplicationClient
 from pyquery import PyQuery as pq
 
@@ -45,7 +44,7 @@ class ApiClientBase:
     ) -> dict:
         """Get information from the API."""
         try:
-            async with async_timeout.timeout(TIMEOUT):
+            async with asyncio.timeout(TIMEOUT):
                 if method == "get_json":
                     response = await self._session.get(url, headers=headers)
                     _LOGGER.debug("response.status = %s", response.status)
