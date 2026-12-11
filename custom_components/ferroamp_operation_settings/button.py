@@ -1,4 +1,5 @@
 """Button platform for Ferroamp Operation Settings."""
+
 import logging
 
 from homeassistant.components.button import ButtonEntity

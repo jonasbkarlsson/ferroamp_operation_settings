@@ -11,7 +11,6 @@ from homeassistant.helpers.entity_registry import (
     RegistryEntry,
 )
 
-
 _LOGGER = logging.getLogger(__name__)
 
 

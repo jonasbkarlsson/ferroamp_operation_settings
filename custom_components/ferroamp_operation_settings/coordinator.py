@@ -43,7 +43,6 @@ from custom_components.ferroamp_operation_settings.helpers.api import (
     FerroampApiClient,
 )
 
-
 _LOGGER = logging.getLogger(__name__)
 
 

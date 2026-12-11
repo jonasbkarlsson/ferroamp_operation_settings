@@ -1,4 +1,5 @@
 """Sensor platform for Ferroamp Operation Settings."""
+
 import logging
 
 from homeassistant.components.sensor import SensorEntity

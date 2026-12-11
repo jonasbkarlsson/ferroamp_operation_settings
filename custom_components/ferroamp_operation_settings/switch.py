@@ -1,4 +1,5 @@
 """Switch platform for Ferroamp Operation Settings."""
+
 import logging
 from typing import Any
 

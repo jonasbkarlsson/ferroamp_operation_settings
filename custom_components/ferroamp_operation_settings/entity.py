@@ -1,4 +1,5 @@
 """Ferroamp Operation Settings Entity class"""
+
 import logging
 from homeassistant.helpers.entity import Entity
 
