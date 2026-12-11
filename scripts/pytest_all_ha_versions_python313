@@ -53,3 +53,29 @@ run_next_test "auto"
 
 pip3 install -qq homeassistant==2025.6.3 pytest-homeassistant-custom-component==0.13.254
 run_next_test "auto"
+
+pip3 install -qq homeassistant==2025.7.4 pytest-homeassistant-custom-component==0.13.264
+run_next_test "auto"
+
+pip3 install -qq homeassistant==2025.8.3 pytest-homeassistant-custom-component==0.13.272
+run_next_test "auto"
+
+pip3 install -qq homeassistant==2025.9.4 pytest-homeassistant-custom-component==0.13.281
+run_next_test "auto"
+
+pip3 install -qq homeassistant==2025.10.4 pytest-homeassistant-custom-component==0.13.289
+run_next_test "auto"
+
+pip3 install -qq homeassistant==2025.11.3 pytest-homeassistant-custom-component==0.13.297
+run_next_test "auto"
+
+pip3 install -qq homeassistant==2025.12.4 pytest-homeassistant-custom-component==0.13.301
+run_next_test "auto"
+
+pip3 install -qq homeassistant==2026.1.3 pytest-homeassistant-custom-component==0.13.308
+run_next_test "auto"
+
+pip3 install -qq homeassistant==2026.2.3 pytest-homeassistant-custom-component==0.13.316
+run_next_test "auto"
+
+# As of HA 2026.3, Python 3.13 is not supported.

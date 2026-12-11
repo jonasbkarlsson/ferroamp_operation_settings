@@ -9,11 +9,14 @@ jobs:
     runs-on: "ubuntu-24.04"
     strategy:
       matrix:
-        python-version: ["3.13"]
+        python-version: ["3.13", "3.14"]
         include:
           - python-version: "3.13"
             requirements: "requirements_test313.txt"
             pytest_all_ha_versions: "pytest_all_ha_versions_python313"
+          - python-version: "3.14"
+            requirements: "requirements_test314.txt"
+            pytest_all_ha_versions: "pytest_all_ha_versions_python314"
     steps:
       - name: Check out code from GitHub
         uses: "actions/checkout@v7"

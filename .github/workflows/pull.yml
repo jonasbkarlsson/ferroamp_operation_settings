@@ -34,10 +34,12 @@ jobs:
     runs-on: "ubuntu-24.04"
     strategy:
       matrix:
-        python-version: ["3.13"]
+        python-version: ["3.13", "3.14"]
         include:
           - python-version: "3.13"
             requirements: "requirements_test313.txt"
+          - python-version: "3.14"
+            requirements: "requirements_test314.txt"
     name: Run tests
     steps:
       - name: Check out code from GitHub
