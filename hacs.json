@@ -1,6 +1,6 @@
 {
     "name": "Ferroamp Operation Settings",
-    "homeassistant": "2023.3.0",
+    "homeassistant": "2024.12.5",
     "zip_release": true,
     "filename": "ferroamp_operation_settings.zip",
     "render_readme": true

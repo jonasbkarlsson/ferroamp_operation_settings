@@ -5,10 +5,13 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import async_get as async_device_registry_get
-from homeassistant.helpers.device_registry import DeviceRegistry
+from homeassistant.helpers.device_registry import (
+    DeviceEntry,
+    DeviceRegistry,
+    async_entries_for_config_entry,
+)
 
 from custom_components.ferroamp_operation_settings.helpers.api import FerroampApiClient
-
 
 # pylint: disable=relative-beyond-top-level
 from ..const import (
@@ -54,12 +57,13 @@ class DeviceNameCreator:
     def create(hass: HomeAssistant) -> str:
         """Create device name"""
         device_registry: DeviceRegistry = async_device_registry_get(hass)
-        devices = device_registry.devices
         # Find existing Ferroamp Operation Settings devices
-        ev_devices = []
-        for device in devices:
-            for item in devices[device].identifiers:
-                if item[0] == DOMAIN:
+        ev_devices: list[DeviceEntry] = []
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            for device in async_entries_for_config_entry(
+                device_registry, entry.entry_id
+            ):
+                if device not in ev_devices:
                     ev_devices.append(device)
         # If this is the first device. just return NAME
         if len(ev_devices) == 0:
@@ -67,7 +71,7 @@ class DeviceNameCreator:
         # Find the highest number at the end of the name
         higest = 1
         for device in ev_devices:
-            device_name: str = devices[device].name
+            device_name: str = device.name
             if device_name == NAME:
                 pass
             else:

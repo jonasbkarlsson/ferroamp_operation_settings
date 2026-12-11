@@ -1,4 +1,5 @@
 """Test ferroamp_operation_settings config flow."""
+
 from typing import Any, Dict
 from unittest.mock import patch
 
@@ -113,4 +114,5 @@ async def test_successful_config_flow_option(hass: HomeAssistant):
     assert result["data"] == MOCK_OPTIONS_ALL
     if "errors" in result.keys():
         assert len(result["errors"]) == 0
-    assert result["result"]
+    # Options flows do not return "result" in newer HA versions
+    assert "result" not in result or result["result"]

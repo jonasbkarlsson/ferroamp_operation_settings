@@ -17,7 +17,7 @@ NOTE: The integration uses parts of version v1 of the Ferroamp Portal API. If th
 NOTE 2: If Ferroamp in the future will provide a local API for the operation settings, this integration will be updated to use that instead of the Portal API.
 
 ## Requirements
-- Home Assistant version 2023.3 or newer.
+- Home Assistant version 2024.12.5 or newer.
 
 ## Features
 - Implements the Operation Settings in the Ferroamp Portal.

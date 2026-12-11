@@ -1,13 +1,8 @@
 """Test ferroamp_operation_settings sensor."""
+
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
-from homeassistant.config_entries import ConfigEntryState
 
-from custom_components.ferroamp_operation_settings import (
-    async_setup_entry,
-    async_unload_entry,
-)
 from custom_components.ferroamp_operation_settings.coordinator import (
     FerroampOperationSettingsCoordinator,
 )
@@ -32,13 +27,11 @@ async def test_sensor(hass):
     config_entry = MockConfigEntry(
         domain=DOMAIN, data=MOCK_CONFIG_ALL, entry_id="test", title="none"
     )
-    if MAJOR_VERSION > 2024 or (MAJOR_VERSION == 2024 and MINOR_VERSION >= 7):
-        config_entry.mock_state(hass=hass, state=ConfigEntryState.LOADED)
     config_entry.add_to_hass(hass)
 
     # Set up the entry and assert that the values set during setup are where we expect
     # them to be.
-    assert await async_setup_entry(hass, config_entry)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 
     assert DOMAIN in hass.data and config_entry.entry_id in hass.data[DOMAIN]
@@ -56,5 +49,5 @@ async def test_sensor(hass):
     # TODO: Test the sensor
 
     # Unload the entry and verify that the data has been removed
-    assert await async_unload_entry(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
     assert config_entry.entry_id not in hass.data[DOMAIN]
