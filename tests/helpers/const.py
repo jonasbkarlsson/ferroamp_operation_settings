@@ -1,4 +1,5 @@
 """Constants for ferroamp_operation_settings/helpers tests."""
+
 from custom_components.ferroamp_operation_settings.const import (
     CONF_SYSTEM_ID,
     CONF_LOGIN_EMAIL,

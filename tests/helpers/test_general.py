@@ -1,6 +1,5 @@
 """Test ferroamp_operation_settings/helpers/general.py"""
 
-
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.ferroamp_operation_settings.const import (

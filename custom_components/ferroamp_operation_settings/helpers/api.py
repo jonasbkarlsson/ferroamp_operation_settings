@@ -13,7 +13,6 @@ import aiohttp
 from oauthlib.oauth2 import WebApplicationClient
 from pyquery import PyQuery as pq
 
-
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
 HEADERS = {"Content-type": "application/json; charset=UTF-8"}
@@ -542,11 +541,7 @@ class FerroampApiClient(ApiClientBase):
         api_baseurl = "https://api.eu.prod.ferroamp.com"
         self._access_token = await self.get_access_token()
         if self._access_token is not None:
-            url = (
-                api_baseurl
-                + "/service/ems-config/v1/current/"
-                + str(self._system_id)
-            )
+            url = api_baseurl + "/service/ems-config/v1/current/" + str(self._system_id)
             headers = {"Authorization": "Bearer " + self._access_token}
             _LOGGER.debug("url = %s", url)
             data_ferroamp = await self.api_wrapper_get_json(url, headers=headers)

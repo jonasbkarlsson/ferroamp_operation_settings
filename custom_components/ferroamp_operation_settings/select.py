@@ -1,4 +1,5 @@
 """Select platform for Ferroamp Operation Settings."""
+
 import logging
 from typing import Union
 
